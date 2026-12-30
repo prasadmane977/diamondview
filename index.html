@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIAMONDVIEW | Financial Terminal</title>
+<style>
+:root {
+  --bg:#080b10;
+  --panel:#111720;
+  --gold:#d8b45b;
+  --text:#f1f3f5;
+  --muted:#84909e;
+  --line:#26303b;
+  --green:#24c78a;
+  --red:#f05d65;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
+}
+header{
+ height:65px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 20px;
+ border-bottom:1px solid var(--line);
+ position:sticky;top:0;background:#090d13;z-index:5;
+}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.logo span{color:white}
+.status{font-size:11px;color:var(--green)}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{
+ width:190px;padding:20px 12px;
+ border-right:1px solid var(--line);
+ flex-shrink:0;
+}
+nav button{
+ display:block;width:100%;text-align:left;
+ background:transparent;color:#aeb8c4;border:0;
+ padding:13px;border-radius:7px;margin:3px 0;
+ cursor:pointer;font-size:13px;
+}
+nav button:hover,nav button.active{
+ background:#252218;color:var(--gold);
+}
+main{padding:24px;width:100%;min-width:0}
+h1{font-size:25px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:12px}
+.section-title{
+ font-size:15px;margin:26px 0 13px;
+ color:#e7e9ed;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:12px;
+}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ padding:15px;border-radius:9px;min-width:0;
+}
+.symbol{font-size:12px;color:var(--muted)}
+.price{font-size:21px;font-weight:bold;margin:12px 0 6px}
+.up{color:var(--green);font-size:12px}
+.down{color:var(--red);font-size:12px}
+.dashboard{
+ display:grid;grid-template-columns:1.7fr 1fr;gap:14px;
+}
+.chart{height:260px;position:relative;overflow:hidden}
+.chart svg{width:100%;height:100%}
+.chart-label{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:13px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:normal}
+footer{color:var(--muted);font-size:11px;padding:22px 0}
+.menu{display:none;background:none;color:white;border:0;font-size:23px}
+@media(max-width:750px){
+ .menu{display:block}
+ aside{display:none;position:fixed;z-index:4;top:65px;bottom:0;background:#0c1118}
+ aside.open{display:block}
+ main{padding:16px 12px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard{grid-template-columns:1fr}
+ h1{font-size:21px}
+ .price{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header>
+ <button class="menu" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+ <div class="logo">◆ DIAMOND<span>VIEW</span></div>
+ <div class="status">● DEMO MODE</div>
+</header>
+
+<div class="layout">
+<aside>
+ <nav>
+  <button class="active">▦ Overview</button>
+  <button>◈ Forex Markets</button>
+  <button>◆ Commodities</button>
+  <button>₿ Crypto</button>
+  <button>▥ Stocks & Indices</button>
+  <button>⌁ Advanced Charts</button>
+  <button>◫ Order Flow</button>
+  <button>◉ Indicators</button>
+  <button>▤ Economic Calendar</button>
+  <button>▣ Financial News</button>
+  <button>⚙ Trading Tools</button>
+ </nav>
+</aside>
+
+<main>
+ <h1>Market Overview</h1>
+ <div class="sub">Your global financial intelligence terminal.</div>
+
+ <div class="section-title">GLOBAL MARKETS</div>
+ <div class="grid">
+  <div class="card">
+   <div class="symbol">EUR / USD</div>
+   <div class="price">1.08425</div>
+   <div class="up">▲ +0.24%</div>
+  </div>
+  <div class="card">
+   <div class="symbol">GBP / USD</div>
+   <div class="price">1.27350</div>
+   <div class="up">▲ +0.18%</div>
+  </div>
+  <div class="card">
+   <div class="symbol">GOLD / USD</div>
+   <div class="price">2,645.20</div>
+   <div class="up">▲ +0.35%</div>
+  </div>
+  <div class="card">
+   <div class="symbol">BTC / USD</div>
+   <div class="price">96,250</div>
+   <div class="down">▼ -0.42%</div>
+  </div>
+ </div>
+
+ <div class="section-title">MARKET ANALYTICS</div>
+ <div class="dashboard">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;gap:8px">
+    <b>Market Chart</b><span class="chart-label">DEMO DATA</span>
+   </div>
+   <div class="chart">
+    <svg viewBox="0 0 600 250" preserveAspectRatio="none">
+     <g stroke="#26303b" stroke-width="1">
+      <path d="M0 50H600 M0 100H600 M0 150H600 M0 200H600"/>
+     </g>
+     <path d="M0 190 L40 170 L80 180 L120 130 L160 145 L200 100 L240 125 L280 80 L320 105 L360 65 L400 90 L440 48 L480 70 L520 35 L560 55 L600 20"
+      fill="none" stroke="#d8b45b" stroke-width="3"/>
+    </svg>
+   </div>
+   <div class="chart-label">Illustrative chart – not live market prices</div>
+  </div>
+  <div class="card">
+   <b>Trading Tools</b>
+   <table>
+    <tr><td>RSI</td><td>Momentum</td></tr>
+    <tr><td>MACD</td><td>Trend</td></tr>
+    <tr><td>VWAP</td><td>Volume</td></tr>
+    <tr><td>EMA / SMA</td><td>Trend</td></tr>
+    <tr><td>ATR</td><td>Volatility</td></tr>
+    <tr><td>Volume Profile</td><td>Volume</td></tr>
+   </table>
+  </div>
+ </div>
+
+ <div class="section-title">INSTITUTIONAL ANALYTICS</div>
+ <div class="grid">
+  <div class="card"><b>Footprint</b><p class="sub">Bid / Ask Analysis</p></div>
+  <div class="card"><b>Volume Delta</b><p class="sub">Buying vs Selling</p></div>
+  <div class="card"><b>Market Depth</b><p class="sub">DOM Analysis</p></div>
+  <div class="card"><b>Liquidity</b><p class="sub">Heatmap Analysis</p></div>
+ </div>
+
+ <div class="section-title">MARKET WATCHLIST</div>
+ <div class="card" style="overflow-x:auto">
+  <table>
+   <tr><th>SYMBOL</th><th>MARKET</th><th>STATUS</th></tr>
+   <tr><td>XAU/USD</td><td>Gold</td><td class="up">Demo</td></tr>
+   <tr><td>EUR/USD</td><td>Forex</td><td class="up">Demo</td></tr>
+   <tr><td>BTC/USD</td><td>Crypto</td><td class="up">Demo</td></tr>
+   <tr><td>NASDAQ</td><td>Index</td><td class="up">Demo</td></tr>
+  </table>
+ </div>
+
+ <footer>DIAMONDVIEW © 2026 · SEE BEYOND THE MARKET.<br>
+ All displayed prices and chart values are illustrative demo data.</footer>
+</main>
+</div>
+</body>
+</html>
