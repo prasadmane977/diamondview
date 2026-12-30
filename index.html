@@ -2,193 +2,262 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DIAMONDVIEW | Financial Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIAMONDVIEW PRO | Trading Terminal</title>
 <style>
-:root {
-  --bg:#080b10;
-  --panel:#111720;
-  --gold:#d8b45b;
-  --text:#f1f3f5;
-  --muted:#84909e;
-  --line:#26303b;
-  --green:#24c78a;
-  --red:#f05d65;
+:root{
+--bg:#070a0e;--panel:#10161d;--panel2:#151d26;
+--gold:#d9ae55;--gold2:#f4d58a;--line:#27313c;
+--muted:#8593a2;--green:#16c784;--red:#ea5964;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;
+body{margin:0;background:var(--bg);color:#eef2f6;
+font-family:Inter,Arial,sans-serif;font-size:13px}
+button{font:inherit;cursor:pointer}
+header{height:76px;display:flex;align-items:center;
+padding:0 22px;gap:18px;border-bottom:1px solid var(--line);
+background:#090e14;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;min-width:255px}
+.brand svg{width:54px;height:54px}
+.brand-name{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--gold2)}
+.brand-name span{color:#fff}
+.tagline{font-size:9px;letter-spacing:2.5px;color:var(--muted);margin-top:4px}
+.search{flex:1;max-width:370px;background:#0d131a;
+border:1px solid var(--line);padding:12px 14px;
+border-radius:7px;color:#fff}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.live{color:var(--green);font-size:11px}
+.menu{display:none;background:none;color:var(--gold);border:0;font-size:24px}
+.ticker{display:flex;overflow:auto;white-space:nowrap;
+gap:28px;padding:13px 20px;border-bottom:1px solid var(--line);
+background:#0b1016;scrollbar-width:none}
+.tick b{color:var(--gold2);margin-right:7px}
+.up{color:var(--green)}.down{color:var(--red)}
+.shell{display:flex;min-height:calc(100vh - 120px)}
+aside{width:215px;flex-shrink:0;border-right:1px solid var(--line);
+padding:18px 12px;background:#0a0f15}
+.nav-title{font-size:10px;color:#657383;letter-spacing:2px;
+padding:12px 10px 7px}
+.nav button{width:100%;text-align:left;padding:12px 10px;
+border:0;background:none;color:#aeb9c6;border-radius:6px;
+margin:2px 0;font-size:12px}
+.nav button:hover,.nav button.active{
+background:linear-gradient(90deg,#403019,#1d1b17);
+color:var(--gold2)}
+.pro{float:right;border:1px solid #98712e;color:var(--gold);
+font-size:9px;padding:2px 5px;border-radius:3px}
+main{flex:1;min-width:0;padding:20px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin-bottom:18px}
+h1{font-size:23px;margin:0 0 5px}
+.muted{color:var(--muted);font-size:11px}
+.demo{border:1px solid #88682e;color:var(--gold2);
+background:#241e12;border-radius:4px;padding:7px 11px;font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.panel{background:var(--panel);border:1px solid var(--line);
+border-radius:8px;padding:14px;min-width:0}
+.stat-label{color:var(--muted);font-size:10px;letter-spacing:1px}
+.stat-value{font-size:21px;font-weight:700;margin:12px 0 5px}
+.gold{color:var(--gold2)}
+.section{margin:21px 0 11px;display:flex;
+justify-content:space-between;align-items:center}
+.section h2{font-size:13px;letter-spacing:1px;margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(245px,1fr);gap:12px}
+.chart-head{display:flex;justify-content:space-between;
+align-items:center;gap:8px;flex-wrap:wrap}
+.pair{font-size:16px;font-weight:bold}
+.tools{display:flex;gap:5px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);background:#151d26;
+color:#b5c0cb;padding:7px 10px;border-radius:4px;font-size:10px}
+.tools button.active{color:var(--gold2);border-color:var(--gold)}
+.chartbox{height:310px;margin-top:15px;position:relative}
+.chartbox svg{width:100%;height:100%}
+.chart-note{font-size:10px;color:var(--muted);margin-top:7px}
+.depth table{width:100%;border-collapse:collapse;font-size:11px}
+.depth td,.depth th{padding:10px 5px;border-bottom:1px solid #202a34}
+.depth th{color:var(--muted);font-size:9px}
+.depth td:last-child,.depth th:last-child{text-align:right}
+.ask{color:var(--red)}.bid{color:var(--green)}
+.spread{text-align:center;background:#20252a;color:var(--gold2);
+padding:7px;font-size:10px}
+.lower{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}
+.list-row{display:flex;justify-content:space-between;gap:8px;
+padding:11px 0;border-bottom:1px solid #202a34;font-size:11px}
+.bar{height:6px;background:#25313b;border-radius:5px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--gold)}
+.badge{font-size:9px;color:var(--gold2);border:1px solid #735a2e;
+padding:3px 6px;border-radius:3px}
+footer{border-top:1px solid var(--line);padding:15px;
+color:var(--muted);font-size:10px;text-align:center}
+@media(max-width:900px){
+.brand{min-width:0}.brand-name{font-size:17px}
+aside{width:175px}.stats{grid-template-columns:repeat(2,1fr)}
+.lower{grid-template-columns:1fr 1fr}
 }
-header{
- height:65px;display:flex;align-items:center;
- justify-content:space-between;padding:0 20px;
- border-bottom:1px solid var(--line);
- position:sticky;top:0;background:#090d13;z-index:5;
-}
-.logo{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--gold)}
-.logo span{color:white}
-.status{font-size:11px;color:var(--green)}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{
- width:190px;padding:20px 12px;
- border-right:1px solid var(--line);
- flex-shrink:0;
-}
-nav button{
- display:block;width:100%;text-align:left;
- background:transparent;color:#aeb8c4;border:0;
- padding:13px;border-radius:7px;margin:3px 0;
- cursor:pointer;font-size:13px;
-}
-nav button:hover,nav button.active{
- background:#252218;color:var(--gold);
-}
-main{padding:24px;width:100%;min-width:0}
-h1{font-size:25px;margin:0 0 7px}
-.sub{color:var(--muted);font-size:12px}
-.section-title{
- font-size:15px;margin:26px 0 13px;
- color:#e7e9ed;
-}
-.grid{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:12px;
-}
-.card{
- background:var(--panel);border:1px solid var(--line);
- padding:15px;border-radius:9px;min-width:0;
-}
-.symbol{font-size:12px;color:var(--muted)}
-.price{font-size:21px;font-weight:bold;margin:12px 0 6px}
-.up{color:var(--green);font-size:12px}
-.down{color:var(--red);font-size:12px}
-.dashboard{
- display:grid;grid-template-columns:1.7fr 1fr;gap:14px;
-}
-.chart{height:260px;position:relative;overflow:hidden}
-.chart svg{width:100%;height:100%}
-.chart-label{font-size:12px;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:13px 7px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-weight:normal}
-footer{color:var(--muted);font-size:11px;padding:22px 0}
-.menu{display:none;background:none;color:white;border:0;font-size:23px}
-@media(max-width:750px){
- .menu{display:block}
- aside{display:none;position:fixed;z-index:4;top:65px;bottom:0;background:#0c1118}
- aside.open{display:block}
- main{padding:16px 12px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .dashboard{grid-template-columns:1fr}
- h1{font-size:21px}
- .price{font-size:18px}
+@media(max-width:650px){
+header{height:65px;padding:0 12px;gap:9px}
+.brand svg{width:39px;height:39px}
+.brand-name{font-size:15px;letter-spacing:1px}
+.tagline{font-size:7px;letter-spacing:1px}
+.search,.header-right{display:none}
+.menu{display:block}
+aside{display:none;position:fixed;z-index:9;top:65px;bottom:0;
+left:0;width:230px;overflow:auto}
+aside.open{display:block}
+main{padding:14px 10px}
+h1{font-size:19px}
+.workspace{grid-template-columns:1fr}
+.lower{grid-template-columns:1fr}
+.chartbox{height:250px}
+.stat-value{font-size:18px}
 }
 </style>
 </head>
 <body>
 <header>
- <button class="menu" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
- <div class="logo">◆ DIAMOND<span>VIEW</span></div>
- <div class="status">● DEMO MODE</div>
+<button class="menu" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+<div class="brand">
+<svg viewBox="0 0 100 100" fill="none" stroke="#d9ae55" stroke-width="3">
+<path d="M50 5L94 31L50 94L6 31Z"/>
+<path d="M6 31H94M28 31L50 94L72 31M28 31L50 5L72 31"/>
+<path d="M28 31L50 5L72 31"/>
+</svg>
+<div><div class="brand-name">DIAMOND<span>VIEW</span></div>
+<div class="tagline">SEE BEYOND THE MARKET</div></div>
+</div>
+<input class="search" placeholder="⌕  Search markets, symbols, tools...">
+<div class="header-right"><span class="live">● DEMO TERMINAL</span><span>☆</span><span>⚙</span></div>
 </header>
 
-<div class="layout">
+<div class="ticker">
+<span class="tick"><b>EUR/USD</b>1.08425 <span class="up">▲ 0.24%</span></span>
+<span class="tick"><b>GBP/USD</b>1.27350 <span class="up">▲ 0.18%</span></span>
+<span class="tick"><b>XAU/USD</b>2645.20 <span class="up">▲ 0.35%</span></span>
+<span class="tick"><b>BTC/USD</b>96250 <span class="down">▼ 0.42%</span></span>
+<span class="tick"><b>NASDAQ</b>18456 <span class="up">▲ 0.31%</span></span>
+<span class="tick"><b>US30</b>38886 <span class="up">▲ 0.22%</span></span>
+</div>
+
+<div class="shell">
 <aside>
- <nav>
-  <button class="active">▦ Overview</button>
-  <button>◈ Forex Markets</button>
-  <button>◆ Commodities</button>
-  <button>₿ Crypto</button>
-  <button>▥ Stocks & Indices</button>
-  <button>⌁ Advanced Charts</button>
-  <button>◫ Order Flow</button>
-  <button>◉ Indicators</button>
-  <button>▤ Economic Calendar</button>
-  <button>▣ Financial News</button>
-  <button>⚙ Trading Tools</button>
- </nav>
+<div class="nav">
+<div class="nav-title">WORKSPACE</div>
+<button class="active">◈ Dashboard</button>
+<button>⌁ Forex Markets</button>
+<button>◆ Commodities</button>
+<button>₿ Cryptocurrency</button>
+<button>▥ Stocks & Indices</button>
+<div class="nav-title">PRO TRADING</div>
+<button>▤ Advanced Charts</button>
+<button>◫ Order Flow <span class="pro">PRO</span></button>
+<button>▦ Footprint Charts <span class="pro">PRO</span></button>
+<button>◉ Volume Delta <span class="pro">PRO</span></button>
+<button>▥ Volume Profile <span class="pro">PRO</span></button>
+<button>▧ Market Depth <span class="pro">PRO</span></button>
+<button>◆ Liquidity Heatmap <span class="pro">PRO</span></button>
+<button>⌘ Smart Money Concepts</button>
+<div class="nav-title">INTELLIGENCE</div>
+<button>▣ News & Analysis</button>
+<button>▦ Economic Calendar</button>
+<button>⚒ Trading Tools</button>
+<button>◉ Risk Calculator</button>
+<button>☆ Watchlist</button>
+<button>⚙ Settings</button>
+</div>
 </aside>
 
 <main>
- <h1>Market Overview</h1>
- <div class="sub">Your global financial intelligence terminal.</div>
+<div class="pagehead">
+<div><h1>Trading Terminal</h1>
+<div class="muted">Global markets at a glance · Professional workspace</div></div>
+<span class="demo">● SIMULATED DATA</span>
+</div>
 
- <div class="section-title">GLOBAL MARKETS</div>
- <div class="grid">
-  <div class="card">
-   <div class="symbol">EUR / USD</div>
-   <div class="price">1.08425</div>
-   <div class="up">▲ +0.24%</div>
-  </div>
-  <div class="card">
-   <div class="symbol">GBP / USD</div>
-   <div class="price">1.27350</div>
-   <div class="up">▲ +0.18%</div>
-  </div>
-  <div class="card">
-   <div class="symbol">GOLD / USD</div>
-   <div class="price">2,645.20</div>
-   <div class="up">▲ +0.35%</div>
-  </div>
-  <div class="card">
-   <div class="symbol">BTC / USD</div>
-   <div class="price">96,250</div>
-   <div class="down">▼ -0.42%</div>
-  </div>
- </div>
+<div class="stats">
+<div class="panel"><div class="stat-label">MARKET WATCH</div>
+<div class="stat-value gold">06</div><div class="muted">Tracked instruments</div></div>
+<div class="panel"><div class="stat-label">MARKET STATUS</div>
+<div class="stat-value up">OPEN*</div><div class="muted">Illustrative status</div></div>
+<div class="panel"><div class="stat-label">ANALYTICS TOOLS</div>
+<div class="stat-value">18+</div><div class="muted">Planned modules</div></div>
+<div class="panel"><div class="stat-label">PLATFORM MODE</div>
+<div class="stat-value gold">DEMO</div><div class="muted">No live execution</div></div>
+</div>
 
- <div class="section-title">MARKET ANALYTICS</div>
- <div class="dashboard">
-  <div class="card">
-   <div style="display:flex;justify-content:space-between;gap:8px">
-    <b>Market Chart</b><span class="chart-label">DEMO DATA</span>
-   </div>
-   <div class="chart">
-    <svg viewBox="0 0 600 250" preserveAspectRatio="none">
-     <g stroke="#26303b" stroke-width="1">
-      <path d="M0 50H600 M0 100H600 M0 150H600 M0 200H600"/>
-     </g>
-     <path d="M0 190 L40 170 L80 180 L120 130 L160 145 L200 100 L240 125 L280 80 L320 105 L360 65 L400 90 L440 48 L480 70 L520 35 L560 55 L600 20"
-      fill="none" stroke="#d8b45b" stroke-width="3"/>
-    </svg>
-   </div>
-   <div class="chart-label">Illustrative chart – not live market prices</div>
-  </div>
-  <div class="card">
-   <b>Trading Tools</b>
-   <table>
-    <tr><td>RSI</td><td>Momentum</td></tr>
-    <tr><td>MACD</td><td>Trend</td></tr>
-    <tr><td>VWAP</td><td>Volume</td></tr>
-    <tr><td>EMA / SMA</td><td>Trend</td></tr>
-    <tr><td>ATR</td><td>Volatility</td></tr>
-    <tr><td>Volume Profile</td><td>Volume</td></tr>
-   </table>
-  </div>
- </div>
+<div class="section"><h2>MARKET ANALYSIS</h2><span class="badge">EUR/USD</span></div>
+<div class="workspace">
+<div class="panel">
+<div class="chart-head"><span class="pair">EUR/USD <span class="up">+0.24%</span></span>
+<div class="tools">
+<button>1m</button><button>5m</button><button class="active">15m</button><button>1H</button><button>4H</button><button>1D</button>
+</div></div>
+<div class="chartbox">
+<svg viewBox="0 0 700 300" preserveAspectRatio="none">
+<g stroke="#26313b" stroke-width="1">
+<path d="M0 40H700M0 90H700M0 140H700M0 190H700M0 240H700"/>
+<path d="M100 0V300M200 0V300M300 0V300M400 0V300M500 0V300M600 0V300"/>
+</g>
+<g stroke-width="2">
+<path d="M15 180V210M25 165V195M45 155V180M65 175V215M85 155V185M105 140V175M125 150V190M145 125V165M165 115V150M185 135V170M205 155V195M225 180V220M245 160V200M265 145V180M285 125V165M305 140V185M325 155V205M345 135V180M365 120V160M385 105V150M405 120V165M425 95V140M445 80V130M465 100V145M485 70V120M505 85V135M525 55V105M545 70V125M565 45V95M585 60V110M605 75V130M625 50V100M645 35V85M665 55V110"
+ stroke="#16c784"/>
+</g>
+<g fill="#16c784">
+<rect x="17" y="187" width="7" height="12"/><rect x="47" y="162" width="7" height="18"/>
+<rect x="107" y="150" width="7" height="17"/><rect x="147" y="130" width="7" height="23"/>
+<rect x="267" y="150" width="7" height="18"/><rect x="387" y="115" width="7" height="22"/>
+<rect x="447" y="92" width="7" height="25"/><rect x="527" y="70" width="7" height="24"/>
+<rect x="567" y="55" width="7" height="25"/><rect x="647" y="45" width="7" height="25"/>
+</g>
+<g fill="#ea5964">
+<rect x="67" y="180" width="7" height="22"/><rect x="187" y="145" width="7" height="25"/>
+<rect x="227" y="185" width="7" height="26"/><rect x="327" y="165" width="7" height="23"/>
+<rect x="467" y="110" width="7" height="24"/><rect x="507" y="95" width="7" height="28"/>
+<rect x="607" y="90" width="7" height="23"/>
+</g>
+<path d="M0 105H700" stroke="#d9ae55" stroke-dasharray="5 5"/>
+</svg>
+</div>
+<div class="chart-note">Illustrative candlestick layout · Not connected to live prices</div>
+</div>
 
- <div class="section-title">INSTITUTIONAL ANALYTICS</div>
- <div class="grid">
-  <div class="card"><b>Footprint</b><p class="sub">Bid / Ask Analysis</p></div>
-  <div class="card"><b>Volume Delta</b><p class="sub">Buying vs Selling</p></div>
-  <div class="card"><b>Market Depth</b><p class="sub">DOM Analysis</p></div>
-  <div class="card"><b>Liquidity</b><p class="sub">Heatmap Analysis</p></div>
- </div>
+<div class="panel depth">
+<div class="chart-head"><b class="gold">MARKET DEPTH</b><span class="muted">DEMO DOM</span></div>
+<table>
+<tr><th>PRICE</th><th>BID SIZE</th><th>ASK SIZE</th></tr>
+<tr><td class="ask">1.08440</td><td>—</td><td>2.3M</td></tr>
+<tr><td class="ask">1.08435</td><td>—</td><td>1.8M</td></tr>
+<tr><td class="ask">1.08430</td><td>—</td><td>1.2M</td></tr>
+<tr><td class="gold">1.08425</td><td>—</td><td>—</td></tr>
+<tr><td class="bid">1.08420</td><td>1.1M</td><td>—</td></tr>
+<tr><td class="bid">1.08415</td><td>1.8M</td><td>—</td></tr>
+<tr><td class="bid">1.08410</td><td>2.4M</td><td>—</td></tr>
+</table>
+<div class="spread">Illustrative order book · No exchange feed</div>
+</div>
+</div>
 
- <div class="section-title">MARKET WATCHLIST</div>
- <div class="card" style="overflow-x:auto">
-  <table>
-   <tr><th>SYMBOL</th><th>MARKET</th><th>STATUS</th></tr>
-   <tr><td>XAU/USD</td><td>Gold</td><td class="up">Demo</td></tr>
-   <tr><td>EUR/USD</td><td>Forex</td><td class="up">Demo</td></tr>
-   <tr><td>BTC/USD</td><td>Crypto</td><td class="up">Demo</td></tr>
-   <tr><td>NASDAQ</td><td>Index</td><td class="up">Demo</td></tr>
-  </table>
- </div>
-
- <footer>DIAMONDVIEW © 2026 · SEE BEYOND THE MARKET.<br>
- All displayed prices and chart values are illustrative demo data.</footer>
+<div class="section"><h2>INSTITUTIONAL ANALYTICS</h2><span class="muted">MODULE PREVIEW</span></div>
+<div class="lower">
+<div class="panel"><b class="gold">ORDER FLOW</b>
+<div class="list-row"><span>Volume Delta</span><span class="up">Preview</span></div>
+<div class="list-row"><span>CVD</span><span class="badge">Planned</span></div>
+<div class="list-row"><span>Footprint</span><span class="badge">Planned</span></div>
+<div class="list-row"><span>Absorption</span><span class="badge">Planned</span></div>
+</div>
+<div class="panel"><b class="gold">VOLUME PROFILE</b>
+<div class="list-row"><span>POC</span><span>—</span></div>
+<div class="list-row"><span>Value Area High</span><span>—</span></div>
+<div class="list-row"><span>Value Area Low</span><span>—</span></div>
+<div class="muted">Live calculations require market data.</div>
+</div>
+<div class="panel"><b class="gold">MARKET TOOLS</b>
+<div class="list-row"><span>RSI / MACD</span><span class="badge">Planned</span></div>
+<div class="list-row"><span>VWAP / EMA</span><span class="badge">Planned</span></div>
+<div class="list-row"><span>Liquidity Heatmap</span><span class="badge">Planned</span></div>
+<div class="list-row"><span>Smart Money</span><span class="badge">Planned</span></div>
+</div>
+</div>
+<footer>DIAMONDVIEW PRO · SEE BEYOND THE MARKET · EDUCATIONAL DEMO · NOT LIVE TRADING DATA</footer>
 </main>
 </div>
 </body>
