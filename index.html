@@ -192,30 +192,7 @@ h1{font-size:19px}
 <button>1m</button><button>5m</button><button class="active">15m</button><button>1H</button><button>4H</button><button>1D</button>
 </div></div>
 <div class="chartbox">
-<svg viewBox="0 0 700 300" preserveAspectRatio="none">
-<g stroke="#26313b" stroke-width="1">
-<path d="M0 40H700M0 90H700M0 140H700M0 190H700M0 240H700"/>
-<path d="M100 0V300M200 0V300M300 0V300M400 0V300M500 0V300M600 0V300"/>
-</g>
-<g stroke-width="2">
-<path d="M15 180V210M25 165V195M45 155V180M65 175V215M85 155V185M105 140V175M125 150V190M145 125V165M165 115V150M185 135V170M205 155V195M225 180V220M245 160V200M265 145V180M285 125V165M305 140V185M325 155V205M345 135V180M365 120V160M385 105V150M405 120V165M425 95V140M445 80V130M465 100V145M485 70V120M505 85V135M525 55V105M545 70V125M565 45V95M585 60V110M605 75V130M625 50V100M645 35V85M665 55V110"
- stroke="#16c784"/>
-</g>
-<g fill="#16c784">
-<rect x="17" y="187" width="7" height="12"/><rect x="47" y="162" width="7" height="18"/>
-<rect x="107" y="150" width="7" height="17"/><rect x="147" y="130" width="7" height="23"/>
-<rect x="267" y="150" width="7" height="18"/><rect x="387" y="115" width="7" height="22"/>
-<rect x="447" y="92" width="7" height="25"/><rect x="527" y="70" width="7" height="24"/>
-<rect x="567" y="55" width="7" height="25"/><rect x="647" y="45" width="7" height="25"/>
-</g>
-<g fill="#ea5964">
-<rect x="67" y="180" width="7" height="22"/><rect x="187" y="145" width="7" height="25"/>
-<rect x="227" y="185" width="7" height="26"/><rect x="327" y="165" width="7" height="23"/>
-<rect x="467" y="110" width="7" height="24"/><rect x="507" y="95" width="7" height="28"/>
-<rect x="607" y="90" width="7" height="23"/>
-</g>
-<path d="M0 105H700" stroke="#d9ae55" stroke-dasharray="5 5"/>
-</svg>
+<div id="dvChart" style="width:100%;height:310px;"></div>
 </div>
 <div class="chart-note">Illustrative candlestick layout · Not connected to live prices</div>
 </div>
@@ -260,5 +237,78 @@ h1{font-size:19px}
 <footer>DIAMONDVIEW PRO · SEE BEYOND THE MARKET · EDUCATIONAL DEMO · NOT LIVE TRADING DATA</footer>
 </main>
 </div>
+ 
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+
+<script>
+const chartElement = document.getElementById('dvChart');
+
+if (chartElement && window.LightweightCharts) {
+  const chart = LightweightCharts.createChart(chartElement, {
+    width: chartElement.clientWidth,
+    height: 310,
+    layout: {
+      background: { color: '#10161d' },
+      textColor: '#8593a2'
+    },
+    grid: {
+      vertLines: { color: '#202a34' },
+      horzLines: { color: '#202a34' }
+    },
+    rightPriceScale: {
+      borderColor: '#27313c'
+    },
+    timeScale: {
+      borderColor: '#27313c',
+      timeVisible: true
+    },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal
+    },
+    handleScroll: true,
+    handleScale: true
+  });
+
+  const candles = chart.addCandlestickSeries({
+    upColor: '#16c784',
+    downColor: '#ea5964',
+    borderUpColor: '#16c784',
+    borderDownColor: '#ea5964',
+    wickUpColor: '#16c784',
+    wickDownColor: '#ea5964'
+  });
+
+  const data = [];
+  let price = 1.0840;
+  const now = Math.floor(Date.now() / 1000);
+
+  for (let i = 70; i >= 0; i--) {
+    const open = price;
+    const change = (Math.random() - 0.47) * 0.002;
+    const close = open + change;
+    const high = Math.max(open, close) + Math.random() * 0.0005;
+    const low = Math.min(open, close) - Math.random() * 0.0005;
+
+    data.push({
+      time: now - i * 900,
+      open: Number(open.toFixed(5)),
+      high: Number(high.toFixed(5)),
+      low: Number(low.toFixed(5)),
+      close: Number(close.toFixed(5))
+    });
+
+    price = close;
+  }
+
+  candles.setData(data);
+  chart.timeScale().fitContent();
+
+  new ResizeObserver(() => {
+    chart.applyOptions({
+      width: chartElement.clientWidth
+    });
+  }).observe(chartElement);
+}
+</script>
 </body>
 </html>
