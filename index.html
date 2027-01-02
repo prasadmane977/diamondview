@@ -1,282 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d12">
-  <meta name="description" content="DIAMONDVIEW PRO — educational market dashboard with market charts and paper trading.">
-  <title>DIAMONDVIEW PRO | Market Terminal</title>
-  <style>
-    :root{
-      --bg:#080d12;--panel:#101820;--panel2:#0c131a;--line:#24313b;
-      --gold:#d9b65c;--gold2:#f2d98b;--text:#edf2f7;--muted:#8795a3;
-      --green:#16c784;--red:#ea5964;--blue:#5ba8ff;--radius:15px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    a{color:var(--gold2)}
-    .topbar{position:sticky;top:0;z-index:20;background:#090f15ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-    .top-inner{max-width:1500px;margin:auto;min-height:76px;padding:12px 22px;display:flex;align-items:center;gap:18px}
-    .brand{display:flex;align-items:center;gap:12px;min-width:245px}
-    .gem{width:42px;height:42px;color:var(--gold);flex:none}
-    .brand strong{display:block;font-size:19px;letter-spacing:2px;color:var(--gold2);line-height:1.2}
-    .brand small{color:var(--muted);font-size:9px;letter-spacing:2px}
-    .search{flex:1;max-width:440px}
-    .search input{width:100%;background:#111b24;border:1px solid var(--line);border-radius:9px;padding:11px 13px;color:var(--text);outline:none}
-    .top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-    .status{font-size:11px;color:var(--green);letter-spacing:1px}
-    .demo-pill{border:1px solid #806c37;color:var(--gold2);background:#211d12;padding:7px 10px;border-radius:7px;font-size:10px;letter-spacing:1px}
-    .ticker-wrap{border-bottom:1px solid var(--line);background:#0b1219;overflow:hidden}
-    .ticker-wrap .tradingview-widget-container{height:48px}
-    .layout{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 125px)}
-    aside{border-right:1px solid var(--line);padding:22px 13px;background:#0a1118}
-    .nav-label{font-size:9px;letter-spacing:2px;color:#637181;margin:14px 10px 8px}
-    .nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#aab5bf;padding:11px 12px;border-radius:8px;margin:3px 0;font-size:12px}
-    .nav button:hover,.nav button.active{background:linear-gradient(90deg,#403019,#171b1d);color:var(--gold2)}
-    .nav .pro{margin-left:auto;font-size:8px;color:var(--gold);border:1px solid #66552f;padding:1px 4px;border-radius:3px}
-    main{min-width:0;padding:24px}
-    .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
-    h1{font-size:25px;margin:0 0 4px;letter-spacing:-.4px}
-    .sub{color:var(--muted);font-size:12px}
-    .notice{border:1px solid #67552b;background:#211d12;color:#e8d28d;padding:9px 12px;border-radius:8px;font-size:10px;max-width:245px}
-    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
-    .card,.panel{background:linear-gradient(145deg,#111a22,#0e151c);border:1px solid var(--line);border-radius:var(--radius)}
-    .stat{padding:17px}
-    .eyebrow{color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
-    .stat-value{font-size:25px;font-weight:750;margin:7px 0 2px}
-    .gold{color:var(--gold2)}.green{color:var(--green)}.red{color:var(--red)}
-    .stat-note{font-size:11px;color:var(--muted)}
-    .section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px;gap:12px}
-    h2{font-size:14px;letter-spacing:1.1px;margin:0}
-    .tag{font-size:9px;color:var(--gold2);border:1px solid #6b592f;border-radius:5px;padding:4px 7px}
-    .market-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:14px}
-    .panel{padding:16px;min-width:0}
-    .chart-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-    .symbol-title{font-weight:750;font-size:18px}
-    .timeframes{display:flex;gap:5px;flex-wrap:wrap}
-    .timeframes button{background:#17212b;border:1px solid var(--line);color:#9ba8b4;padding:6px 9px;border-radius:6px;font-size:10px}
-    .timeframes button.active{border-color:var(--gold);color:var(--gold2)}
-    .tv-chart{height:430px;min-width:0}
-    .tv-chart .tradingview-widget-container,.tv-chart .tradingview-widget-container__widget{height:100%;width:100%}
-    .market-summary{min-height:430px}
-    .market-summary .tradingview-widget-container{height:390px}
-    .module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    .module{padding:15px}
-    .module h3{margin:0 0 12px;font-size:12px;color:var(--gold2);letter-spacing:.5px}
-    .module-row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #202c35;padding:9px 0;color:#b8c2cb;font-size:11px}
-    .badge{font-size:9px;color:var(--green);border:1px solid #176d50;border-radius:4px;padding:2px 5px}
-    .paper-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
-    input,select{width:100%;background:#0b1219;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--text);outline:none}
-    input:focus,select:focus{border-color:var(--gold)}
-    .field{min-width:0}
-    .btn{border:1px solid var(--gold);background:linear-gradient(120deg,#4a3818,#241e12);color:var(--gold2);padding:10px 14px;border-radius:7px;font-weight:700;font-size:11px}
-    .btn:hover{filter:brightness(1.15)}
-    .btn.secondary{border-color:var(--line);background:#17212b;color:#d5dde5}
-    .btn.danger{border-color:#733d45;background:#29171b;color:#ff9ba3}
-    .action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .balance{font-size:26px;font-weight:800;color:var(--gold2);margin:5px 0 14px}
-    .table-wrap{overflow:auto}
-    table{border-collapse:collapse;width:100%;min-width:500px;font-size:11px}
-    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #202b34;white-space:nowrap}
-    th{color:var(--muted);font-weight:600;font-size:9px;text-transform:uppercase;letter-spacing:1px}
-    td{color:#d7dfe6}
-    .empty{color:var(--muted);text-align:center;padding:22px;font-size:11px}
-    .foot{color:#63717d;font-size:9px;text-align:center;padding:22px 8px;letter-spacing:.5px}
-    .mobile-menu{display:none;background:none;border:0;color:var(--gold);font-size:23px}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18242d;border:1px solid var(--line);padding:10px 15px;border-radius:8px;color:var(--text);font-size:11px;z-index:50;display:none;max-width:90vw}
-    @media(max-width:1050px){.layout{grid-template-columns:190px minmax(0,1fr)}main{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}.market-grid{grid-template-columns:1fr}.market-summary{min-height:330px}.market-summary .tradingview-widget-container{height:290px}.module-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:700px){
-      .top-inner{min-height:65px;padding:10px 14px;gap:10px}.mobile-menu{display:block}.brand{min-width:0;gap:8px}.gem{width:34px;height:34px}.brand strong{font-size:15px}.brand small{font-size:7px}.search{display:none}.top-right{gap:7px}.status{display:none}
-      .layout{display:block}aside{display:none;position:fixed;z-index:30;top:65px;bottom:0;left:0;width:245px;overflow:auto;box-shadow:10px 0 30px #0009}aside.open{display:block}
-      main{padding:17px 13px}.page-head{display:block}.notice{margin-top:12px;max-width:none}.stats{gap:9px}.stat{padding:13px}.stat-value{font-size:21px}
-      .panel{padding:12px}.tv-chart{height:360px}.market-summary .tradingview-widget-container{height:285px}
-      .module-grid,.paper-grid{grid-template-columns:1fr}.section-head{margin-top:21px}.symbol-title{font-size:15px}.timeframes button{padding:6px 7px}
-    }
-    @media(max-width:370px){.stats{grid-template-columns:1fr 1fr}.brand strong{font-size:13px}.demo-pill{font-size:8px;padding:6px}}
-  </style>
-</head>
-<body>
-<header class="topbar">
-  <div class="top-inner">
-    <button class="mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button>
-    <div class="brand">
-      <svg class="gem" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-        <path d="M8 30 27 8h46l19 22-42 62L8 30Z" stroke="currentColor" stroke-width="4"/>
-        <path d="M8 30h84M27 8l23 84L73 8M8 30l42 0 42 0" stroke="currentColor" stroke-width="2.5"/>
-      </svg>
-      <div><strong>DIAMONDVIEW PRO</strong><small>SEE BEYOND THE MARKET</small></div>
-    </div>
-    <div class="search"><input id="symbolSearch" type="search" placeholder="Search symbol e.g. FX:EURUSD" aria-label="Search chart symbol"></div>
-    <div class="top-right"><span class="status">● MARKET WIDGETS</span><span class="demo-pill">● PAPER MODE</span></div>
-  </div>
-</header>
-
-<div class="ticker-wrap">
-  <div class="tradingview-widget-container">
-    <div class="tradingview-widget-container__widget"></div>
-    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-    {
-      "symbols":[
-        {"proName":"FX:EURUSD","title":"EUR/USD"},
-        {"proName":"FX:GBPUSD","title":"GBP/USD"},
-        {"proName":"OANDA:XAUUSD","title":"GOLD"},
-        {"proName":"COINBASE:BTCUSD","title":"BITCOIN"},
-        {"proName":"NASDAQ:AAPL","title":"APPLE"},
-        {"proName":"NASDAQ:NVDA","title":"NVIDIA"}
-      ],
-      "showSymbolLogo":true,"colorTheme":"dark","isTransparent":true,"displayMode":"adaptive","locale":"en"
-    }
-    </script>
-  </div>
-</div>
-
-<div class="layout">
-  <aside id="sidebar">
-    <div class="nav">
-      <div class="nav-label">WORKSPACE</div>
-      <button class="active" data-target="dashboard">▦ Dashboard</button>
-      <button data-target="markets">⌁ Markets</button>
-      <button data-target="paper">◈ Paper Trading</button>
-      <div class="nav-label">MARKET CATEGORIES</div>
-      <button data-symbol="FX:EURUSD">◆ Forex</button>
-      <button data-symbol="OANDA:XAUUSD">◆ Commodities</button>
-      <button data-symbol="COINBASE:BTCUSD">₿ Cryptocurrency</button>
-      <button data-symbol="NASDAQ:AAPL">▥ Stocks & Indices</button>
-      <div class="nav-label">ANALYSIS</div>
-      <button data-target="analytics">⌗ Analytics overview</button>
-      <button data-target="paper">▤ Trading journal</button>
-    </div>
-  </aside>
-
-  <main id="dashboard">
-    <div class="page-head">
-      <div><h1>Trading Terminal</h1><div class="sub">Global markets at a glance · Educational market workspace</div></div>
-      <div class="notice">● MARKET DATA BY TRADINGVIEW<br><span style="opacity:.8">Availability and delay depend on the exchange and provider.</span></div>
-    </div>
-
-    <section class="stats">
-      <div class="card stat"><div class="eyebrow">Market coverage</div><div class="stat-value gold">06</div><div class="stat-note">Tracked instruments</div></div>
-      <div class="card stat"><div class="eyebrow">Market information</div><div class="stat-value green">FEED</div><div class="stat-note">External market widgets</div></div>
-      <div class="card stat"><div class="eyebrow">Analytics modules</div><div class="stat-value">08+</div><div class="stat-note">Educational overview</div></div>
-      <div class="card stat"><div class="eyebrow">Platform mode</div><div class="stat-value gold">DEMO</div><div class="stat-note">Virtual balance only · No broker orders</div></div>
-    </section>
-
-    <div class="section-head" id="markets"><h2>MARKET ANALYSIS</h2><span class="tag" id="activeSymbol">FX:EURUSD</span></div>
-    <section class="market-grid">
-      <div class="panel">
-        <div class="chart-top">
-          <div><div class="symbol-title" id="chartTitle">EUR/USD</div><div class="sub">Interactive chart · External market feed</div></div>
-          <div class="tag">LIVE WIDGET</div>
-        </div>
-        <div class="tv-chart" id="chartHost">
-          <div class="tradingview-widget-container" style="height:100%;width:100%">
-            <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
-            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
-            {
-              "autosize":true,"symbol":"FX:EURUSD","interval":"15","timezone":"Asia/Kolkata",
-              "theme":"dark","style":"1","locale":"en","allow_symbol_change":true,
-              "calendar":false,"support_host":"https://www.tradingview.com"
-            }
-            </script>
-          </div>
-        </div>
-      </div>
-      <div class="panel market-summary">
-        <div class="chart-top"><div class="symbol-title">Market overview</div><span class="tag">WATCHLIST</span></div>
-        <div class="tradingview-widget-container" style="height:390px;width:100%">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
-          {
-            "width":"100%","height":"100%","symbolsGroups":[
-              {"name":"Forex","symbols":[{"name":"FX:EURUSD"},{"name":"FX:GBPUSD"},{"name":"FX:USDJPY"}]},
-              {"name":"Commodities","symbols":[{"name":"OANDA:XAUUSD"},{"name":"NYMEX:CL1!"}]},
-              {"name":"Crypto","symbols":[{"name":"COINBASE:BTCUSD"},{"name":"COINBASE:ETHUSD"}]},
-              {"name":"Stocks","symbols":[{"name":"NASDAQ:AAPL"},{"name":"NASDAQ:NVDA"},{"name":"NASDAQ:MSFT"}]}
-            ],
-            "showSymbolLogo":true,"colorTheme":"dark","isTransparent":true,"locale":"en"
-          }
-          </script>
-        </div>
-      </div>
-    </section>
-
-    <div class="section-head" id="analytics"><h2>INSTITUTIONAL ANALYTICS · LEARNING MODULES</h2><span class="tag">EDUCATIONAL</span></div>
-    <section class="module-grid">
-      <div class="panel module"><h3>ORDER FLOW</h3><div class="module-row"><span>Volume Delta</span><span class="badge">Overview</span></div><div class="module-row"><span>Cumulative Volume Delta</span><span>Learn</span></div><div class="module-row"><span>Footprint concepts</span><span>Learn</span></div></div>
-      <div class="panel module"><h3>VOLUME PROFILE</h3><div class="module-row"><span>Point of Control (POC)</span><span>Learn</span></div><div class="module-row"><span>Value Area High</span><span>Learn</span></div><div class="module-row"><span>Value Area Low</span><span>Learn</span></div></div>
-      <div class="panel module"><h3>TECHNICAL TOOLS</h3><div class="module-row"><span>RSI / MACD</span><span>Learn</span></div><div class="module-row"><span>VWAP / EMA</span><span>Learn</span></div><div class="module-row"><span>Support & Resistance</span><span>Learn</span></div></div>
-    </section>
-
-    <div class="section-head" id="paper"><h2>PAPER TRADING JOURNAL</h2><span class="tag">VIRTUAL ONLY</span></div>
-    <section class="paper-grid">
-      <div class="panel">
-        <div class="eyebrow">Virtual account balance</div>
-        <div class="balance" id="balance">$10,000.00</div>
-        <div class="sub">Practice ledger only. No real funds, broker connection, or live order execution.</div>
-        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-        <form id="tradeForm">
-          <div class="form-grid">
-            <div class="field"><label for="asset">Instrument</label><select id="asset"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>AAPL</option><option>NVDA</option></select></div>
-            <div class="field"><label for="side">Practice action</label><select id="side"><option value="BUY">BUY (virtual)</option><option value="SELL">SELL (virtual)</option></select></div>
-            <div class="field"><label for="quantity">Units / quantity</label><input id="quantity" type="number" min="0.000001" step="any" placeholder="e.g. 1" required></div>
-            <div class="field"><label for="price">Practice price (manual)</label><input id="price" type="number" min="0.000001" step="any" placeholder="Enter a quote" required></div>
-          </div>
-          <div class="action-row"><button class="btn" type="submit">＋ Add paper entry</button><button class="btn secondary" type="button" id="resetBtn">Reset practice account</button></div>
-        </form>
-      </div>
-      <div class="panel">
-        <div class="eyebrow">Practice account summary</div>
-        <div class="form-grid" style="margin-top:12px">
-          <div><div class="eyebrow">Open positions</div><div class="stat-value" id="positionCount">0</div></div>
-          <div><div class="eyebrow">Journal entries</div><div class="stat-value" id="entryCount">0</div></div>
-        </div>
-        <div class="sub" style="margin-top:12px">Prices are entered manually for practice. This journal does not fetch executable quotes or provide trade recommendations.</div>
-      </div>
-    </section>
-
-    <div class="section-head"><h2>POSITION SUMMARY</h2><span class="tag">PAPER ACCOUNT</span></div>
-    <div class="panel table-wrap"><table><thead><tr><th>Instrument</th><th>Virtual units</th><th>Average entry</th><th>Virtual cost</th></tr></thead><tbody id="positionsBody"><tr><td colspan="4" class="empty">No paper positions yet.</td></tr></tbody></table></div>
-
-    <div class="section-head"><h2>RECENT JOURNAL ENTRIES</h2><span class="tag">LOCAL DEVICE</span></div>
-    <div class="panel table-wrap"><table><thead><tr><th>Date</th><th>Instrument</th><th>Action</th><th>Units</th><th>Practice price</th><th>Note</th></tr></thead><tbody id="journalBody"><tr><td colspan="6" class="empty">No entries yet.</td></tr></tbody></table></div>
-
-    <footer class="foot">DIAMONDVIEW PRO · EDUCATIONAL MARKET DASHBOARD · PAPER MODE ONLY · NOT INVESTMENT ADVICE<br>
-      Market widgets provided by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a>. Market data availability and delay vary by instrument and exchange.
-    </footer>
-  </main>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0e"><title>DIAMONDVIEW PRO</title>
+<style>
+:root{--bg:#090b0e;--panel:#12171d;--line:#29313a;--gold:#d7ad55;--text:#edf0f3;--muted:#929ba5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial}.side{position:fixed;inset:0 auto 0 0;width:245px;overflow:auto;background:#0c1014;border-right:1px solid var(--line);padding:18px 12px}.brand{padding:8px 9px 22px;color:var(--gold);font-weight:800;letter-spacing:1px}.brand small{display:block;font-size:9px;letter-spacing:2px;color:#aaa;margin-top:5px}.group{margin:14px 0}.group h5{font-size:9px;letter-spacing:2px;color:#68727c;margin:0 9px 7px}.nav{display:block;width:100%;text-align:left;background:none;border:0;color:#aeb7c0;padding:10px;border-radius:7px;font-size:12px}.nav:hover,.nav.active{background:#2a2115;color:#f0cf83}.pro{float:right;color:var(--gold);border:1px solid #69532d;border-radius:4px;padding:1px 5px;font-size:9px}.main{margin-left:245px;padding:22px;width:calc(100% - 245px)}.mobile{display:none}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold)}h1{font-size:22px;margin:5px 0}.pill,.tag{font-size:10px;border:1px solid #52664e;color:#9dd2a8;border-radius:20px;padding:6px 9px}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;min-width:0}.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}.card h3{font-size:14px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:11px}.metric{font-size:23px;font-weight:750;color:#f0cf83;margin:8px 0}.field{width:100%;padding:10px;background:#0b1015;border:1px solid #34404b;border-radius:7px;color:white}.btn{padding:10px 14px;border:0;border-radius:7px;background:var(--gold);font-weight:700;color:#15110a}.secondary{background:#242c34;color:#eee;border:1px solid #3b4651}.chart{height:410px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.chart iframe{width:100%;height:100%;border:0}.notice{padding:11px;border-left:3px solid var(--gold);background:#211b12;color:#d3c39d;font-size:11px;line-height:1.5}.list{display:grid;gap:8px}.item{padding:10px;background:#0c1217;border:1px solid #202a33;border-radius:7px;display:flex;justify-content:space-between;gap:8px}.table{width:100%;border-collapse:collapse;font-size:12px}.table td,.table th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted)}.placeholder{min-height:170px;display:grid;place-items:center;text-align:center;color:var(--muted);border:1px dashed #39434c;border-radius:8px;padding:20px}
+@media(max-width:800px){.side{width:215px}.main{margin-left:215px;width:calc(100% - 215px)}.s8,.s6,.s4{grid-column:span 12}}
+@media(max-width:600px){.side{transform:translateX(-110%);z-index:4;width:255px;transition:.2s}.side.open{transform:translateX(0)}.main{margin:0;width:100%;padding:13px}.mobile{display:flex;gap:10px;align-items:center;margin-bottom:15px}.menu{background:#202830;color:var(--gold);border:1px solid var(--line);padding:8px;border-radius:6px}.chart{height:320px}.card{padding:12px}}
+</style></head><body>
+<aside class="side" id="side"><div class="brand">◆ DIAMONDVIEW PRO<small>SEE BEYOND THE MARKET</small></div>
+<div class="group"><h5>WORKSPACE</h5><button class="nav active" data-p="Dashboard">◆ Dashboard</button><button class="nav" data-p="Forex Markets">↗ Forex Markets</button><button class="nav" data-p="Commodities">◆ Commodities</button><button class="nav" data-p="Cryptocurrency">₿ Cryptocurrency</button><button class="nav" data-p="Stocks & Indices">▦ Stocks & Indices</button></div>
+<div class="group"><h5>PRO TRADING</h5><button class="nav" data-p="Advanced Charts">▤ Advanced Charts</button><button class="nav" data-p="Order Flow">▧ Order Flow <i class="pro">PRO</i></button><button class="nav" data-p="Footprint Charts">▦ Footprint Charts <i class="pro">PRO</i></button><button class="nav" data-p="Volume Delta">• Volume Delta <i class="pro">PRO</i></button><button class="nav" data-p="Volume Profile">▤ Volume Profile <i class="pro">PRO</i></button><button class="nav" data-p="Market Depth">▥ Market Depth <i class="pro">PRO</i></button><button class="nav" data-p="Liquidity Heatmap">◈ Liquidity Heatmap <i class="pro">PRO</i></button><button class="nav" data-p="Smart Money Concepts">✦ Smart Money Concepts</button></div>
+<div class="group"><h5>INTELLIGENCE</h5><button class="nav" data-p="News & Analysis">▣ News & Analysis</button><button class="nav" data-p="Economic Calendar">▦ Economic Calendar</button><button class="nav" data-p="Trading Tools">⚒ Trading Tools</button><button class="nav" data-p="Risk Calculator">• Risk Calculator</button><button class="nav" data-p="Watchlist">☆ Watchlist</button><button class="nav" data-p="Settings">⚙ Settings</button></div>
+<div class="group"><h5>AI INTELLIGENCE</h5><button class="nav" data-p="AI Market Analyst">✧ AI Market Analyst <i class="pro">AI</i></button><button class="nav" data-p="Paper Trading">▣ Paper Trading</button></div></aside>
+<main class="main"><div class="mobile"><button class="menu" id="menu">☰</button><b style="color:var(--gold)">DIAMONDVIEW PRO</b></div><header class="top"><div><div class="eyebrow">MARKET INTELLIGENCE TERMINAL</div><h1 id="heading">Dashboard</h1></div><span class="pill">● PAPER / EDUCATION MODE</span></header><section id="view"></section></main>
 <script>
-(function(){
-  "use strict";
-  const START_BALANCE = 10000;
-  const STORAGE_KEY = "diamondview_pro_paper_v1";
-  let state = loadState();
-
-  function loadState(){
-    try{
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if(saved && typeof saved.balance === "number" && Array.isArray(saved.entries) && Array.isArray(saved.positions)) return saved;
-    }catch(e){}
-    return {balance:START_BALANCE,entries:[],positions:[]};
-  }
-  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  function money(n){ return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(n); }
-  function safe(text){ return String(text).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-  function toast(message){
-    const el=document.getElementById("toast"); el.textContent=message; el.style.display="block";
-    clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.style.display="none",2600);
-  }
-  function render(){
-    document.getElementById("balance").textContent=money(state.balance);
-    document.getElementById("positionCount").textContent=state.positions.filter(p=>p.qty>0).length;
-    document.getElementById("entryCount").textContent=state.entries.length;
-    const pb=document.getElementById("positionsBody");
-    const open=state.positions.filter(p=>p.qty>0);
-    pb.innerHTML=open.length?open.map(p=>`<tr><td>${safe(p.asset)}</td><td>${Number(p.qty.toFixed(6))}</td><td>${money(p.avg)}</td>
+const view=document.querySelector('#view'),heading=document.querySelector('#heading');
+const chart=(sym='FX:EURUSD')=>`<div class="chart"><iframe title="TradingView chart" src="https://www.tradingview.com/widgetembed/?symbol=${encodeURIComponent(sym)}&interval=60&theme=dark&style=1&timezone=Asia%2FKolkata&hidesidetoolbar=0&symboledit=1&hideideas=1&studies=RSI%40tv-basicstudies%1FMACD%40tv-basicstudies"></iframe></div>`;
+const card=(t,b,s='s6')=>`<div class="card ${s}"><h3>${t}</h3>${b}</div>`;
+const table=`<table class="table"><tr><th>SYMBOL</th><th>MARKET</th><th>DATA</th></tr><tr><td>EUR/USD</td><td>Forex</td><td>Chart widget</td></tr><tr><td>XAU/USD</td><td>Gold</td><td>Chart widget</td></tr><tr><td>BTC/USD</td><td>Crypto</td><td>Chart widget</td></tr><tr><td>AAPL</td><td>Stock</td><td>Chart widget</td></tr></table>`;
+function dashboard(){return `<div class="grid">${card('Platform Status','<div class="metric">V2 STARTER</div><p class="muted small">Educational workspace · no broker execution</p>','s4')}${card('Paper Mode','<div class="metric">$10,000</div><p class="muted small">Illustrative virtual balance</p>','s4')}${card('Market Data','<div class="metric">External widgets</div><p class="muted small">Provider availability and delays may vary.</p>','s4')}${card('Advanced Market Chart',chart(),'s8')}${card('Market Watch',table,'s4')}${card('Institutional Learning',`<div class="list"><div class="item">Order Flow <span class="tag">LEARN</span></div><div class="item">Volume Profile <span class="tag">LEARN</span></div><div class="item">Smart Money Concepts <span class="tag">LEARN</span></div><div class="item">Liquidity & Structure <span class="tag">LEARN</span></div></div>`)}${card('Data notice','<div class="notice">PRO modules are learning placeholders until connected to suitable licensed data feeds. TradingView widgets may be delayed.</div>')}</div>`}
+function ai(){return `<p class="muted small">Separate AI workspace. This starter UI does not yet connect to an AI model or live market-data feed.</p><div class="grid">${card('AI MARKET ANALYST',`<label class="small muted">MARKET</label><select class="field" id="am"><option>Forex</option><option>Gold / Commodities</option><option>Cryptocurrency</option><option>Stocks & Indices</option></select><br><br><label class="small muted">SYMBOL</label><input class="field" id="as" placeholder="Example: EUR/USD"><br><br><label class="small muted">TIMEFRAME</label><select class="field" id="at" ><option>15 minutes</option><option>1 hour</option><option>4 hours</option><option>1 day</option></select><br><br><label class="small muted">ANALYSIS</label><select class="field" id="ak"><option>Complete educational analysis</option><option>Technical structure</option><option>Liquidity & market structure</option></select><br><br><button class="btn" id="analyze">Prepare demo report</button><p class="muted small" id="ast">Secure AI backend and trusted market data are required for genuine analysis.</p>`,'s6')}${card('AI ANALYSIS REPORT','<div class="placeholder" id="report">Report preview appears here.<br>No live signal is generated in this demo.</div>','s6')}${card('Report includes',`<div class="list"><div class="item">Market structure <span class="tag">TREND / RANGE</span></div><div class="item">Entry zone <span class="tag">EDUCATIONAL</span></div><div class="item">Stop loss <span class="tag">RISK LEVEL</span></div><div class="item">Take profit <span class="tag">TP1 · TP2 · TP3</span></div><div class="item">Support / Resistance</div><div class="item">Reasoning & uncertainty</div></div>`)}${card('Important','<div class="notice">No fabricated prices or guaranteed predictions. Any future AI levels must be clearly labelled as educational examples, not instructions to place a trade. Paper/learning mode only.</div>')}</div>`}
+function generic(p){let info={'Order Flow':'Order-flow concepts and executed buying/selling pressure. Live order-flow data is not connected.','Footprint Charts':'Volume at price concepts. Genuine bid/ask volume requires a supported data feed.','Volume Delta':'Difference between aggressive buying and selling volume. Learning panel only.','Volume Profile':'Learn POC, VAH and VAL. Live profile calculations require trade-volume data.','Market Depth':'Order-book depth requires a supported exchange feed.','Liquidity Heatmap':'Resting-liquidity visualization requires a suitable data provider.','Smart Money Concepts':'Learn BOS, CHoCH, liquidity sweeps, order blocks and fair value gaps.','News & Analysis':'News provider not connected yet. Headlines should be verified and source-linked.','Economic Calendar':'Calendar provider not connected yet. Event times and impact ratings need a data source.','Trading Tools':'Educational chart-study tools. No broker connection or live execution.','Settings':'Starter settings and data-source status. No broker credentials are stored here.'};return `<div class="grid">${card(p,`<p class="muted">${info[p]||'Market workspace.'}</p><div class="placeholder">Module workspace<br>Connect a suitable licensed data source to enable live calculations.</div>`,'s8')}${card('MODULE STATUS','<span class="tag">EDUCATIONAL PLACEHOLDER</span><p class="muted small">Included in the navigation; not connected to an institutional live feed.</p>','s4')}</div>`}
+function paper(){return `<div class="grid">${card('Paper Trading Journal',`<div class="metric" id="bal">$10,000.00</div><p class="muted small">Virtual learning balance only</p><div class="grid"><div class="s6"><label class="small">SYMBOL</label><input class="field" id="ps" value="EUR/USD"></div><div class="s6"><label class="small">SIDE</label><select class="field" id="pd"><option>BUY</option><option>SELL</option></select></div><div class="s6"><label class="small">REFERENCE PRICE</label><input class="field" id="pp" type="number" min="0" step="any"></div><div class="s6"><label class="small">VIRTUAL UNITS</label><input class="field" id="pq" type="number" min="0" step="any"></div></div><br><button class="btn" id="add">Add journal entry</button> <button class="btn secondary" id="clear">Clear</button><p class="muted small">Not an order ticket. No broker connection.</p>`)}${card('Journal entries','<div id="entries" class="muted small">No entries yet.</div>')}</div>`}
+function risk(){return `<div class="grid">${card('Risk Calculator',`<label class="small">PAPER ACCOUNT VALUE</label><input class="field" id="rb" type="number" value="10000"><br><br><label class="small">HYPOTHETICAL RISK (%)</label><input class="field" id="rp" type="number" value="1" min="0" max="100"><br><br><button class="btn" id="rc">Calculate example</button><div class="metric" id="ro">—</div><p class="muted small">Educational arithmetic only.</p>`)}${card('Formula','<p class="muted">Example amount = paper account value × hypothetical percentage.</p><div class="notice">Costs, leverage, slippage and contract specifications are not included.</div>')}</div>`}
+function watch(){return `<div class="grid">${card('Watchlist','<div class="row"><input class="field" id="wi" placeholder="Add symbol"><button class="btn" id="wa">Add</button></div><br><div id="wl" class="list"></div>')}${card('Markets',table)}</div>`}
+function show(p){heading.textContent=p;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.p===p));document.querySelector('#side').classList.remove('open');if(p==='Dashboard')view.innerHTML=dashboard();else if(p==='AI Market Analyst')view.innerHTML=ai();else if(p==='Paper Trading')view.innerHTML=paper();else if(p==='Risk Calculator')view.innerHTML=risk();else if(p==='Watchlist')view.innerHTML=watch();else if(p==='Advanced Charts')view.innerHTML=`<div class="grid">${card('Advanced Chart',chart(),'s12')}</div>`;else if(['Forex Markets','Commodities','Cryptocurrency','Stocks & Indices'].includes(p)){let sym={'Forex Markets':'FX:EURUSD','Commodities':'TVC:GOLD','Cryptocurrency':'BINANCE:BTCUSDT','Stocks & Indices':'NASDAQ:AAPL'}[p];view.innerHTML=`<div class="grid">${card(p,chart(sym),'s8')}${card('Market Watch',table,'s4')}</div>`}else view.innerHTML=generic(p);wire(p)}
+function wire(p){if(p==='AI Market Analyst')document.querySelector('#analyze').onclick=()=>{let s=document.querySelector('#as').value.trim()||'Selected symbol';document.querySelector('#report').innerHTML=`<div class="eyebrow">DEMO REPORT · NOT LIVE AI</div><h3>${s.replace(/[&<>"]/g,'')}</h3><p class="muted small">${document.querySelector('#am').value} · ${document.querySelector('#at').value}</p><div class="notice">A genuine AI report is unavailable until secure AI and market-data services are connected. No entry, stop-loss or target prices are invented.</div><br><div class="list"><div class="item">Market structure <b>Awaiting data</b></div><div class="item">Entry zone <b>Not calculated</b></div><div class="item">Stop loss <b>Not calculated</b></div><div class="item">Take profit <b>TP1 / TP2 / TP3 pending</b></div><div class="item">Support / Resistance <b>Awaiting data</b></div></div>`;document.querySelector('#ast').textContent='Demo layout prepared. Live AI is not connected.'};
+if(p==='Risk Calculator')document.querySelector('#rc').onclick=()=>{let b=+document.querySelector('#rb').value,r=+document.querySelector('#rp').value;document.querySelector('#ro').textContent=b>=0&&r>=0&&r<=100?'Example: '+(b*r/100).toFixed(2):'Check values'};
+if(p==='Paper Trading'){let a=JSON.parse(localStorage.getItem('dvjournal')||'[]');let draw=()=>document.querySelector('#entries').innerHTML=a.length?'<table class="table"><tr><th>SYMBOL</th><th>SIDE</th><th>PRICE</th><th>UNITS</th></tr>'+a.map(x=>`<tr><td>${x.s}</td><td>${x.d}</td><td>${x.p}</td><td>${x.q}</td></tr>`).join('')+'</table>':'No entries yet.';draw();document.querySelector('#add').onclick=()=>{let s=document.querySelector('#ps').value,pv=+document.querySelector('#pp').value,q=+document.querySelector('#pq').value;if(!s||pv<=0||q<=0){alert('Enter symbol, positive reference price and virtual units.');return}a.unshift({s,d:document.querySelector('#pd').value,p:pv,q});localStorage.setItem('dvjournal',JSON.stringify(a));draw()};document.querySelector('#clear').onclick=()=>{a=[];localStorage.removeItem('dvjournal');draw()}}
+if(p==='Watchlist'){let a=JSON.parse(localStorage.getItem('dvwatch')||'["EUR/USD","GBP/USD","XAU/USD","BTC/USD"]');let draw=()=>{document.querySelector('#wl').innerHTML=a.map((v,i)=>`<div class="item">${v}<button class="btn secondary" data-i="${i}">Remove</button></div>`).join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a.splice(+b.dataset.i,1);localStorage.setItem('dvwatch',JSON.stringify(a));draw()})};draw();document.querySelector('#wa').onclick=()=>{let v=document.querySelector('#wi').value.trim();if(v&&!a.includes(v))a.push(v);localStorage.setItem('dvwatch',JSON.stringify(a));draw()}}}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>show(b.dataset.p));document.querySelector('#menu').onclick=()=>document.querySelector('#side').classList.toggle('open');show('Dashboard');
+</script></body></html>
