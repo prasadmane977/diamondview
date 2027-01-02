@@ -28,4 +28,18 @@ if(p==='Risk Calculator')document.querySelector('#rc').onclick=()=>{let b=+docum
 if(p==='Paper Trading'){let a=JSON.parse(localStorage.getItem('dvjournal')||'[]');let draw=()=>document.querySelector('#entries').innerHTML=a.length?'<table class="table"><tr><th>SYMBOL</th><th>SIDE</th><th>PRICE</th><th>UNITS</th></tr>'+a.map(x=>`<tr><td>${x.s}</td><td>${x.d}</td><td>${x.p}</td><td>${x.q}</td></tr>`).join('')+'</table>':'No entries yet.';draw();document.querySelector('#add').onclick=()=>{let s=document.querySelector('#ps').value,pv=+document.querySelector('#pp').value,q=+document.querySelector('#pq').value;if(!s||pv<=0||q<=0){alert('Enter symbol, positive reference price and virtual units.');return}a.unshift({s,d:document.querySelector('#pd').value,p:pv,q});localStorage.setItem('dvjournal',JSON.stringify(a));draw()};document.querySelector('#clear').onclick=()=>{a=[];localStorage.removeItem('dvjournal');draw()}}
 if(p==='Watchlist'){let a=JSON.parse(localStorage.getItem('dvwatch')||'["EUR/USD","GBP/USD","XAU/USD","BTC/USD"]');let draw=()=>{document.querySelector('#wl').innerHTML=a.map((v,i)=>`<div class="item">${v}<button class="btn secondary" data-i="${i}">Remove</button></div>`).join('');document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{a.splice(+b.dataset.i,1);localStorage.setItem('dvwatch',JSON.stringify(a));draw()})};draw();document.querySelector('#wa').onclick=()=>{let v=document.querySelector('#wi').value.trim();if(v&&!a.includes(v))a.push(v);localStorage.setItem('dvwatch',JSON.stringify(a));draw()}}}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>show(b.dataset.p));document.querySelector('#menu').onclick=()=>document.querySelector('#side').classList.toggle('open');show('Dashboard');
+async function checkDiamondViewBackend() {
+  try {
+    const response = await fetch(
+      "https://diamondview-ai.prasadmane977.workers.dev/health"
+    );
+    const data = await response.json();
+    console.log("DIAMONDVIEW Backend:", data);
+    document.body.dataset.backend = data.backend;
+  } catch (error) {
+    console.error("Backend connection failed:", error);
+  }
+}
+
+checkDiamondViewBackend();
 </script></body></html>
